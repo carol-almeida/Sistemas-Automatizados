@@ -24,6 +24,6 @@ O sistema funcionará através de um Controlador Lógico Programável (CLP), com
 * Carolina Ornelas de Almeida - 823115679
 * Carlos
 * Jessica Thais Quenallata Cuela - 82423659
-* Mayara
+* Mayara Borges de Carvalho - 823113068
 * Menegazzi
 * Támer Issa Ubaid - 823119535
