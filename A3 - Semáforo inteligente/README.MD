@@ -22,7 +22,7 @@ O sistema funcionará através de um Controlador Lógico Programável (CLP), com
 ## Integrantes da Equipe
 * Alissa Novais Wenceslau Ferreira - 823115360
 * Carolina Ornelas de Almeida - 823115679
-* Carlos
+* Carlos Eduardo Basílio Vieira dos Santos - 823148800
 * Jessica Thais Quenallata Cuela - 82423659
 * Mayara Borges de Carvalho - 823113068
 * Menegazzi
