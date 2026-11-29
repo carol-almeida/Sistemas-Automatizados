@@ -25,5 +25,5 @@ O sistema funcionará através de um Controlador Lógico Programável (CLP), com
 * Carlos Eduardo Basílio Vieira dos Santos - 823148800
 * Jessica Thais Quenallata Cuela - 82423659
 * Mayara Borges de Carvalho - 823113068
-* Menegazzi
+* Felipe Menegazzi Garofalo- 824152542
 * Támer Issa Ubaid - 823119535
