@@ -1,0 +1,9 @@
+ID_Teste,Descricao_Cenario,Etapa_Origem,Evento_ou_Tempo,Transicao_Avaliada,Disparo,Etapa_Destino,Saida_VERMELHO,Saida_VERDE,Saida_AMARELO,Resultado
+CT01,Inicializacao segura (Power-on / Reset),Nenhuma,t = 0.0 s (Reset),Nenhuma,Inicializacao,E0,1,0,0,PASSA
+CT02,Fronteira inferior antes de T0,E0,t(E0) = 7.9 s (< 8.0 s),T0,Nao,E0,1,0,0,PASSA
+CT03,Instante exato de disparo de T0,E0,t(E0) = 8.0 s (>= 8.0 s),T0,Sim (T0),E1,0,1,0,PASSA
+CT04,Fronteira inferior antes de T1,E1,t(E1) = 9.9 s (< 10.0 s),T1,Nao,E1,0,1,0,PASSA
+CT05,Instante exato de disparo de T1,E1,t(E1) = 10.0 s (>= 10.0 s),T1,Sim (T1),E2,0,0,1,PASSA
+CT06,Fronteira inferior antes de T2,E2,t(E2) = 2.9 s (< 3.0 s),T2,Nao,E2,0,0,1,PASSA
+CT07,Instante exato de disparo de T2 (retorno),E2,t(E2) = 3.0 s (>= 3.0 s),T2,Sim (T2),E0,1,0,0,PASSA
+CT08,Simulacao de falha: timer travado em E1,E1,Timer travado em t < 10.0 s,T1,Nao,E1,0,1,0,PASSA

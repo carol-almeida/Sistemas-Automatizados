@@ -1,0 +1,111 @@
+<mxfile host="app.diagrams.net" modified="2026-12-01T21:30:00.000Z" agent="Mozilla/5.0" version="24.7.17" type="device">
+  <diagram id="semaforo-veicular-grafcet-s05" name="GRAFCET_Semaforo_Veicular">
+    <mxGraphModel dx="1100" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" background="#121417" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="GRAFCET — Semáforo Veicular Temporizado (Norma IEC 60848)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=17;fontStyle=1;fontColor=#f1f5f9;" vertex="1" parent="1">
+          <mxGeometry x="80" y="25" width="680" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="step0_ext" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#181b20;strokeColor=#f8fafc;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="210" y="110" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="step0_int" value="E0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#181b20;strokeColor=#f8fafc;strokeWidth=1.5;fontStyle=1;fontSize=15;fontColor=#f8fafc;" vertex="1" parent="1">
+          <mxGeometry x="216" y="116" width="52" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="conn_s0_a0" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#e2e8f0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="274" y="142" as="sourcePoint" />
+            <mxPoint x="320" y="142" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act0_box" value="VERMELHO = 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e2229;strokeColor=#ef4444;strokeWidth=1.8;fontStyle=1;fontSize=14;fontColor=#f8fafc;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="320" y="118" width="210" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="line_s0_s1" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#e2e8f0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="242" y="174" as="sourcePoint" />
+            <mxPoint x="242" y="266" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="trans0_bar" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#f8fafc;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="220" y="220" as="sourcePoint" />
+            <mxPoint x="264" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="trans0_txt" value="T0: t(E0) ≥ 8 s  (X0 ativa por 8 s)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#60a5fa;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="280" y="205" width="280" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="step1_box" value="E1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#181b20;strokeColor=#f8fafc;strokeWidth=2;fontStyle=1;fontSize=15;fontColor=#f8fafc;" vertex="1" parent="1">
+          <mxGeometry x="210" y="266" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="conn_s1_a1" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#e2e8f0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="274" y="298" as="sourcePoint" />
+            <mxPoint x="320" y="298" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act1_box" value="VERDE = 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e2229;strokeColor=#22c55e;strokeWidth=1.8;fontStyle=1;fontSize=14;fontColor=#f8fafc;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="320" y="274" width="210" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="line_s1_s2" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#e2e8f0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="242" y="330" as="sourcePoint" />
+            <mxPoint x="242" y="422" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="trans1_bar" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#f8fafc;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="220" y="376" as="sourcePoint" />
+            <mxPoint x="264" y="376" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="trans1_txt" value="T1: t(E1) ≥ 10 s  (X1 ativa por 10 s)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#60a5fa;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="280" y="361" width="290" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="step2_box" value="E2" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#181b20;strokeColor=#f8fafc;strokeWidth=2;fontStyle=1;fontSize=15;fontColor=#f8fafc;" vertex="1" parent="1">
+          <mxGeometry x="210" y="422" width="64" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="conn_s2_a2" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#e2e8f0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="274" y="454" as="sourcePoint" />
+            <mxPoint x="320" y="454" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="act2_box" value="AMARELO = 1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e2229;strokeColor=#eab308;strokeWidth=1.8;fontStyle=1;fontSize=14;fontColor=#f8fafc;align=left;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="320" y="430" width="210" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="line_s2_end" value="" style="endArrow=none;html=1;strokeWidth=2;strokeColor=#e2e8f0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="242" y="486" as="sourcePoint" />
+            <mxPoint x="242" y="566" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="trans2_bar" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#f8fafc;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="220" y="528" as="sourcePoint" />
+            <mxPoint x="264" y="528" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="trans2_txt" value="T2: t(E2) ≥ 3 s  (X2 ativa por 3 s)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#60a5fa;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="280" y="513" width="280" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="cycle_return" value="" style="endArrow=classic;html=1;rounded=1;strokeWidth=2;strokeColor=#e2e8f0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="242" y="566" as="sourcePoint" />
+            <mxPoint x="242" y="110" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="100" y="566" />
+              <mxPoint x="100" y="76" />
+              <mxPoint x="242" y="76" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="panel_specs" value="&lt;b&gt;Parâmetros e Regras Operacionais&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;Partida Segura (E0):&lt;/b&gt; Quadrado duplo — inicia com VERMELHO = 1.&lt;br&gt;• &lt;b&gt;Exclusividade:&lt;/b&gt; Somente uma saída luminosa ativa por etapa.&lt;br&gt;• &lt;b&gt;Ciclo Nominal (Tc):&lt;/b&gt; 8 s + 10 s + 3 s = 21 s (~171,4 ciclos/h).&lt;br&gt;• &lt;b&gt;Fluxo Cíclico:&lt;/b&gt; E0 → T0 → E1 → T1 → E2 → T2 → E0." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1a1e24;strokeColor=#334155;strokeWidth=1.5;fontColor=#e2e8f0;align=left;verticalAlign=top;spacing=14;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="600" y="110" width="350" height="200" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
