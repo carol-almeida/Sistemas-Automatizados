@@ -1,0 +1,11 @@
+ID,Categoria,Condicao_Inicial,Acao_Evento,MOTOR_Anterior,EMG_OK,OL_OK,STOP_OK,START,MOTOR_Esperado,RUN_Esperado,READY_Esperado,MOTOR_Obtido,RUN_Obtido,READY_Obtido,Situacao,Justificativa
+T01,Obrigatorio,Permissivos = 1; MOTOR = 0,Pressionar START = 1,0,1,1,1,1,1,1,1,1,1,1,PASSA,Caminho de partida completo energiza MOTOR e RUN
+T02,Obrigatorio,Permissivos = 1; MOTOR = 1,Soltar START = 0,1,1,1,1,0,1,1,1,1,1,1,PASSA,Contato auxiliar MOTOR em paralelo mantem o selo
+T03,Obrigatorio,MOTOR = 1; EMG_OK = 1; OL_OK = 1,Acionar parada STOP_OK = 0,1,1,1,0,0,0,0,0,0,0,0,PASSA,STOP_OK em serie antes do ramo derruba o selo e zera READY
+T04,Obrigatorio,MOTOR = 1; STOP_OK = 1; OL_OK = 1,Acionar emergencia EMG_OK = 0,1,0,1,1,0,0,0,0,0,0,0,PASSA,EMG_OK = 0 remove continuidade do rung e zera READY
+T05,Obrigatorio,MOTOR = 0; EMG_OK = 0,Pressionar START = 1,0,0,1,1,1,0,0,0,0,0,0,PASSA,Comando START nao vence permissivo de emergencia aberto
+F01,Falha_Retomada,MOTOR = 1; Permissivos = 1,Simular sobrecarga OL_OK = 0,1,1,0,1,0,0,0,0,0,0,0,PASSA,Falha termica derruba imediatamente MOTOR e READY
+F02,Falha_Retomada,MOTOR = 0; OL_OK = 0,Pressionar START = 1,0,1,0,1,1,0,0,0,0,0,0,PASSA,Partida bloqueada enquanto a sobrecarga persistir
+F03,Falha_Retomada,Falha removida; START = 0; MOTOR = 0,Restaurar OL_OK = 1 sem START,0,1,1,1,0,0,0,1,0,0,1,PASSA,Sem religamento automatico (selo desfeito); READY retorna a 1
+F04,Falha_Retomada,Permissivos = 1; MOTOR = 0,Novo pulso START = 1,0,1,1,1,1,1,1,1,1,1,1,PASSA,Retomada controlada ocorre somente apos novo comando START
+F05,Falha_Retomada,MOTOR = 1; Permissivos = 1,Acionar emergencia EMG_OK = 0,1,0,1,1,0,0,0,0,0,0,0,PASSA,Parada imediata com prioridade sobre o selo e READY = 0
