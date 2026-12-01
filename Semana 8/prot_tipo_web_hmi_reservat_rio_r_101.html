@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HMI R-101 — Sistema Supervisório (ISA-101)</title>
+  <style>
+    :root {
+      --bg-app: #d9dee4;
+      --bg-panel: #eceff3;
+      --bg-card: #f7f9fb;
+      --border: #b8c2cc;
+      --text-main: #1b2430;
+      --text-muted: #526071;
+      --nav-bg: #1e293b;
+      --nav-active: #334155;
+      --accent: #0f4c81;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-border: #d97706;
+      --warn-text: #92400e;
+      --crit-bg: #fee2e2;
+      --crit-border: #dc2626;
+      --crit-text: #991b1b;
+      --unk-bg: #e2e8f0;
+      --unk-text: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: var(--nav-bg);
+      color: #f8fafc;
+      padding: 0 20px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #0f172a;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.3px;
+    }
+    .brand-tag {
+      background: #0f4c81;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-family: monospace;
+    }
+    nav {
+      display: flex;
+      gap: 6px;
+      height: 100%;
+      align-items: center;
+    }
+    .nav-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid transparent;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-btn.active {
+      background: var(--nav-active);
+      color: #ffffff;
+      border-color: #64748b;
+    }
+    .badge-count {
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .badge-count.zero { background: #475569; }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      font-family: monospace;
+    }
+
+    /* Top Alarm Banner */
+    .alarm-banner {
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .alarm-banner.normal { background: #e2e8f0; color: #334155; }
+    .alarm-banner.media { background: var(--warn-bg); color: var(--warn-text); border-bottom-color: var(--warn-border); }
+    .alarm-banner.alta { background: var(--crit-bg); color: var(--crit-text); border-bottom-color: var(--crit-border); }
+    .banner-left { display: flex; align-items: center; gap: 10px; }
+    .banner-btn {
+      background: #1e293b;
+      color: #fff;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      padding: 18px 20px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Scenario Bar */
+    .scenario-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .scenario-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+    .scen-btn {
+      background: #fff;
+      border: 1px solid #94a3b8;
+      color: var(--text-main);
+      padding: 5px 11px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .scen-btn:hover { background: #e2e8f0; }
+    .scen-btn.active-scen { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Grid Layout for Process */
+    .process-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .process-grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Tank Graphic (ISA-101 High-Performance Style) */
+    .tank-layout {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      justify-content: space-around;
+      padding: 10px 0;
+    }
+    .tank-wrapper {
+      position: relative;
+      width: 150px;
+      height: 240px;
+      background: #cbd5e1;
+      border: 3px solid #334155;
+      border-radius: 8px 8px 14px 14px;
+      overflow: hidden;
+    }
+    .tank-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #64748b;
+      transition: height 0.35s ease, background 0.25s ease;
+    }
+    .tank-fill.warn { background: #d97706; }
+    .tank-fill.crit { background: #dc2626; }
+    .tank-fill.bad { background: repeating-linear-gradient(45deg, #94a3b8, #94a3b8 8px, #cbd5e1 8px, #cbd5e1 16px); }
+    .limit-line {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      border-top: 2px dashed;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding-left: 4px;
+      z-index: 2;
+    }
+    .limit-hh { bottom: 90%; border-color: #dc2626; color: #991b1b; }
+    .limit-h { bottom: 75%; border-color: #d97706; color: #92400e; }
+
+    .pv-readout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 185px;
+    }
+    .pv-box {
+      background: #ffffff;
+      border: 2px solid #475569;
+      border-radius: 6px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+    .pv-tag { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); font-family: monospace; }
+    .pv-value { font-size: 2.3rem; font-weight: 800; font-family: monospace; color: var(--text-main); margin: 4px 0; }
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+    .pill.good { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #86efac; }
+    .pill.bad { background: var(--crit-bg); color: var(--crit-text); border: 1px solid #fca5a5; }
+    .pill.run { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .pill.stop { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+    .pill.unk { background: var(--unk-bg); color: var(--unk-text); border: 1px dashed #64748b; }
+
+    /* Pump Controls */
+    .pump-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .pump-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .pump-name { font-weight: 700; font-size: 0.95rem; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .cmd-btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 5px;
+      border: 1px solid #475569;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      background: #f1f5f9;
+      color: var(--text-main);
+    }
+    .cmd-btn.start { background: #0f4c81; color: #fff; border-color: #0f4c81; }
+    .cmd-btn.stop { background: #b91c1c; color: #fff; border-color: #991b1b; }
+    .cmd-btn:disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      border-color: #94a3b8;
+      cursor: not-allowed;
+    }
+    .feedback-line {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-family: monospace;
+      color: var(--text-muted);
+      background: #f8fafc;
+      padding: 6px 8px;
+      border-radius: 4px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Mode toggles */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .mode-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+    .toggle-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+    }
+    th {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    .prio-alta { color: var(--crit-text); font-weight: 800; }
+    .prio-media { color: var(--warn-text); font-weight: 800; }
+    .ack-btn {
+      background: #0f4c81;
+      color: #fff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ack-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+    /* Maintenance Grid */
+    .maint-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .maint-grid { grid-template-columns: 1fr; }
+    }
+    .log-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 12px;
+      border-radius: 5px;
+      max-height: 220px;
+      overflow-y: auto;
+      line-height: 1.5;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border: 2px solid #991b1b;
+      border-radius: 8px;
+      max-width: 440px;
+      width: 92%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .modal h3 { color: #991b1b; margin-bottom: 10px; font-size: 1.05rem; }
+    .modal p { font-size: 0.9rem; color: #334155; margin-bottom: 14px; line-height: 1.45; }
+    .modal-note {
+      background: #f8fafc;
+      border-left: 3px solid #0f4c81;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header & Bidirectional Navigation -->
+  <header>
+    <div class="brand">
+      <span class="brand-tag">HMI R-101</span>
+      <span>Supervisório — Reservatório R-101</span>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="showScreen('processo', this)">1. Processo</button>
+      <button class="nav-btn" onclick="showScreen('alarmes', this)">
+        2. Alarmes <span id="nav-alarm-badge" class="badge-count zero">0</span>
+      </button>
+      <button class="nav-btn" onclick="showScreen('manutencao', this)">3. Manutenção</button>
+    </nav>
+    <div class="header-meta">
+      <span id="hdr-comm">COMM_PLC: GOOD</span>
+      <span id="hdr-clock">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- Most Critical Alarm Banner -->
+  <div id="alarm-banner" class="alarm-banner normal">
+    <div class="banner-left">
+      <span id="banner-icon">ℹ️</span>
+      <span id="banner-text">Sistema em condição normal — Sem alarmes ativos.</span>
+    </div>
+    <button class="banner-btn" onclick="showScreen('alarmes', document.querySelectorAll('.nav-btn')[1])">Ver Lista de Alarmes</button>
+  </div>
+
+  <main>
+    <!-- Scenario Simulator Bar -->
+    <div class="scenario-bar">
+      <span class="scenario-label">Simulador de Cenários (Testes T01–T04):</span>
+      <button class="scen-btn active-scen" onclick="applyScenario('normal', this)">T01: Normal (66%)</button>
+      <button class="scen-btn" onclick="applyScenario('high', this)">T02: Atenção H (78%)</button>
+      <button class="scen-btn" onclick="applyScenario('hh', this)">T03: Crítico HH (92%)</button>
+      <button class="scen-btn" onclick="applyScenario('pump_fail', this)">A03: Falha P-101</button>
+      <button class="scen-btn" onclick="applyScenario('comm_bad', this)">T04: Falha COMM_PLC=0</button>
+    </div>
+
+    <!-- ==================== TELA 1: PROCESSO ==================== -->
+    <section id="screen-processo" class="screen active">
+      <div class="process-grid">
+        <!-- Tank & Instrument Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>Reservatório R-101 — Medição de Nível (LT-101)</span>
+            <span id="proc-qual-pill" class="pill good">QUAL: GOOD</span>
+          </div>
+          <div class="tank-layout">
+            <div class="tank-wrapper">
+              <div class="limit-line limit-hh">HH 90%</div>
+              <div class="limit-line limit-h">H 75%</div>
+              <div id="tank-fill" class="tank-fill" style="height: 66%;"></div>
+            </div>
+            <div class="pv-readout">
+              <div class="pv-box">
+                <div class="pv-tag">LT_101_PV</div>
+                <div id="pv-display" class="pv-value">66%</div>
+                <div id="pv-status-text" style="font-size:0.8rem; font-weight:700; color:#166534;">FAIXA NORMAL</div>
+              </div>
+              <div class="mode-grid">
+                <div class="mode-item">
+                  <span>Controle:</span>
+                  <button id="btn-mode-auto" class="toggle-btn" onclick="toggleAutoManual()">AUTO</button>
+                </div>
+                <div class="mode-item">
+                  <span>Origem:</span>
+                  <button id="btn-mode-rem" class="toggle-btn" onclick="toggleRemoteLocal()">REMOTO</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actuators & Commands Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>Atuadores e Comandos (Separação CMD vs. RUN)</span>
+            <span style="font-size:0.75rem; font-family:monospace;">CLP Intertravado</span>
+          </div>
+
+          <!-- Pump P-101 -->
+          <div class="pump-box">
+            <div class="pump-header">
+              <span class="pump-name">Bomba de Alimentação P-101</span>
+              <span id="p101-state-pill" class="pill run">RUN</span>
+            </div>
+            <div class="btn-row">
+              <button id="btn-p101-start" class="cmd-btn start" onclick="sendP101Start()">Iniciar P-101</button>
+              <button id="btn-p101-stop" class="cmd-btn stop" onclick="openStopModal()">Parar P-101</button>
+            </div>
+            <div id="p101-feedback" class="feedback-line">CMD: IDLE | Retorno CLP (P101_RUN): 1</div>
+          </div>
+
+          <!-- Pump P-102 -->
+          <div class="pump-box">
+            <div class="pump-header">
+              <span class="pump-name">Bomba de Drenagem P-102</span>
+              <span id="p102-state-pill" class="pill stop">STOP</span>
+            </div>
+            <div class="btn-row">
+              <button id="btn-p102-start" class="cmd-btn start" onclick="toggleP102(true)">Iniciar P-102</button>
+              <button id="btn-p102-stop" class="cmd-btn" onclick="toggleP102(false)">Parar P-102</button>
+            </div>
+            <div id="p102-feedback" class="feedback-line">CMD: IDLE | Retorno CLP (P102_RUN): 0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TELA 2: ALARMES ==================== -->
+    <section id="screen-alarmes" class="screen">
+      <div class="card">
+        <div class="card-title">
+          <span>Lista Cronológica de Alarmes (ISA-18.2 — A01 a A04)</span>
+          <button class="ack-btn" onclick="ackAllAlarms()">Reconhecer Todos Ativos</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Data / Hora</th>
+              <th>Prioridade</th>
+              <th>Fonte</th>
+              <th>Mensagem</th>
+              <th>Estado</th>
+              <th>Ação Recomendada</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="alarms-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== TELA 3: MANUTENÇÃO ==================== -->
+    <section id="screen-manutencao" class="screen">
+      <div class="maint-grid">
+        <div class="card">
+          <div class="card-title">
+            <span>Diagnóstico de Comunicação e Perfil</span>
+            <select id="profile-select" onchange="renderAll()" style="padding:4px 8px; font-weight:600;">
+              <option value="OPERADOR">Perfil: Operador (Somente Leitura)</option>
+              <option value="MANUTENCAO">Perfil: Manutenção (Acesso Completo)</option>
+            </select>
+          </div>
+          <table>
+            <tbody>
+              <tr><th>Enlace CLP (COMM_PLC)</th><td id="maint-comm">1 (GOOD)</td></tr>
+              <tr><th>Última Atualização</th><td id="maint-ts">--:--:--</td></tr>
+              <tr><th>Permissivo EMG_OK</th><td id="maint-emg">1 (OK)</td></tr>
+              <tr><th>Restrição de Perfil</th><td id="maint-role-msg">Comandos de diagnóstico bloqueados para Operador.</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:12px;">
+            <button id="btn-maint-reset" class="cmd-btn start" onclick="resetFaults()">Resetar Falha P101_FAIL (Somente Manutenção)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Matriz Auditável de Permissivos — P-101</span></div>
+          <table>
+            <thead>
+              <tr><th>Permissivo</th><th>Condição Esperada</th><th>Estado Atual</th></tr>
+            </thead>
+            <tbody id="permissives-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title"><span>Histórico: Último Comando (CMD) vs. Retorno de Campo (RUN)</span></div>
+        <div id="cmd-log" class="log-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de Confirmação Específica para Parar P-101 (Caso T05) -->
+  <div id="stop-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>⚠️ Confirmar Parada — Bomba P-101</h3>
+      <p>Você está prestes a enviar o comando de parada (<strong>P101_CMD = 0</strong>) para a bomba de alimentação <strong>P-101</strong> do Reservatório R-101.</p>
+      <div class="modal-note">
+        <strong>Nota de Supervisão:</strong> A confirmação envia apenas a solicitação ao CLP. O estado na tela só mudará para <code>STOP</code> após o retorno real <code>P101_RUN = 0</code>.
+      </div>
+      <div class="modal-actions">
+        <button class="scen-btn" onclick="closeStopModal()">Cancelar</button>
+        <button class="cmd-btn stop" style="flex:0 0 auto;" onclick="confirmStopP101()">Confirmar Parada P-101</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      pv: 66,
+      commPlc: true,
+      modeAuto: true,
+      modeRemote: true,
+      emgOk: true,
+      p101Run: true,
+      p101Fail: false,
+      p102Run: false,
+      lastUpdate: new Date().toLocaleTimeString('pt-BR'),
+      alarms: [
+        { id: 'A01', prio: 'Média', source: 'LT_101_PV >= 75%', msg: 'R-101 Nível Alto (H) — Atenção', action: 'Verificar vazão de entrada/saída e acompanhar tendência', active: false, ack: false, ts: '-' },
+        { id: 'A02', prio: 'Alta', source: 'LT_101_PV >= 90%', msg: 'R-101 HH Nível Alto — Não Reconhecido', action: 'Interromper enchimento (P-101) e drenar se permitido', active: false, ack: false, ts: '-' },
+        { id: 'A03', prio: 'Alta', source: 'P101_FAIL = 1', msg: 'Falha ativa na bomba P-101', action: 'Parar sequência automática e acionar equipe de manutenção', active: false, ack: false, ts: '-' },
+        { id: 'A04', prio: 'Alta', source: 'COMM_PLC = 0 (BAD)', msg: 'Falha de comunicação — comandos bloqueados', action: 'Validar enlace de rede/CLP; não confiar em leituras antigas', active: false, ack: false, ts: '-' }
+      ],
+      logs: []
+    };
+
+    function addLog(msg) {
+      const ts = new Date().toLocaleTimeString('pt-BR');
+      state.logs.unshift(`[${ts}] ${msg}`);
+      if (state.logs.length > 15) state.logs.pop();
+    }
+
+    function showScreen(id, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function evaluateAlarms() {
+      const now = new Date().toLocaleTimeString('pt-BR');
+      const conds = {
+        A01: state.commPlc && state.pv >= 75 && state.pv < 90,
+        A02: state.commPlc && state.pv >= 90,
+        A03: state.commPlc && state.p101Fail,
+        A04: !state.commPlc
+      };
+      state.alarms.forEach(a => {
+        const isNowActive = conds[a.id];
+        if (isNowActive && !a.active) {
+          a.active = true;
+          a.ack = false;
+          a.ts = now;
+        } else if (!isNowActive && a.active) {
+          a.active = false;
+        }
+      });
+    }
+
+    function applyScenario(type, btn) {
+      document.querySelectorAll('.scen-btn').forEach(b => b.classList.remove('active-scen'));
+      if (btn) btn.classList.add('active-scen');
+
+      state.lastUpdate = new Date().toLocaleTimeString('pt-BR');
+      if (type === 'normal') {
+        state.commPlc = true; state.pv = 66; state.p101Fail = false; state.p101Run = true;
+        addLog('Cenário T01 aplicado: PV=66%, QUAL=GOOD, P101_RUN=1.');
+      } else if (type === 'high') {
+        state.commPlc = true; state.pv = 78; state.p101Fail = false;
+        addLog('Cenário T02 aplicado: PV=78% (>=75%) -> Alarme A01 ativo.');
+      } else if (type === 'hh') {
+        state.commPlc = true; state.pv = 92; state.p101Fail = false; state.p101Run = false;
+        addLog('Cenário T03 aplicado: PV=92% (>=90%) -> Alarme A02 ativo; intertravamento CLP parou P-101.');
+      } else if (type === 'pump_fail') {
+        state.commPlc = true; state.pv = 66; state.p101Fail = true; state.p101Run = false;
+        addLog('Cenário A03 aplicado: P101_FAIL=1 -> Bomba P-101 desarmada.');
+      } else if (type === 'comm_bad') {
+        state.commPlc = false;
+        addLog('Cenário T04 aplicado: COMM_PLC=0 (BAD) -> Leituras ocultadas (---) e comandos bloqueados.');
+      }
+      evaluateAlarms();
+      renderAll();
+    }
+
+    function openStopModal() {
+      if (!state.commPlc) return;
+      document.getElementById('stop-modal').classList.add('open');
+    }
+    function closeStopModal() {
+      document.getElementById('stop-modal').classList.remove('open');
+    }
+    function confirmStopP101() {
+      closeStopModal();
+      const fb = document.getElementById('p101-feedback');
+      fb.textContent = 'CMD: P101_STOP enviado ao CLP... aguardando retorno P101_RUN = 0';
+      addLog('CMD enviado: P101_CMD = 0 (aguardando confirmação do CLP).');
+      renderLogs();
+
+      setTimeout(() => {
+        state.p101Run = false;
+        addLog('Retorno CLP confirmado: P101_RUN = 0 (STOP).');
+        renderAll();
+      }, 650);
+    }
+
+    function sendP101Start() {
+      if (!canStartP101()) return;
+      const fb = document.getElementById('p101-feedback');
+      fb.textContent = 'CMD: P101_START enviado ao CLP... aguardando retorno P101_RUN = 1';
+      addLog('CMD enviado: P101_CMD = 1 (aguardando confirmação do CLP).');
+      renderLogs();
+
+      setTimeout(() => {
+        state.p101Run = true;
+        addLog('Retorno CLP confirmado: P101_RUN = 1 (RUN).');
+        renderAll();
+      }, 650);
+    }
+
+    function toggleP102(run) {
+      if (!state.commPlc || !state.modeRemote) return;
+      state.p102Run = run;
+      addLog(`CMD P-102: ${run ? 'START' : 'STOP'} -> Retorno P102_RUN = ${run ? 1 : 0}.`);
+      renderAll();
+    }
+
+    function toggleAutoManual() {
+      if (!state.commPlc) return;
+      state.modeAuto = !state.modeAuto;
+      addLog(`Modo alterado para ${state.modeAuto ? 'AUTO' : 'MANUAL'}.`);
+      renderAll();
+    }
+    function toggleRemoteLocal() {
+      if (!state.commPlc) return;
+      state.modeRemote = !state.modeRemote;
+      addLog(`Origem alterada para ${state.modeRemote ? 'REMOTO' : 'LOCAL'}.`);
+      renderAll();
+    }
+
+    function ackAlarm(id) {
+      const a = state.alarms.find(x => x.id === id);
+      if (a && a.active) {
+        a.ack = true;
+        addLog(`Alarme ${id} reconhecido pelo operador.`);
+        renderAll();
+      }
+    }
+    function ackAllAlarms() {
+      state.alarms.forEach(a => { if (a.active) a.ack = true; });
+      addLog('Todos os alarmes ativos foram reconhecidos.');
+      renderAll();
+    }
+
+    function resetFaults() {
+      state.p101Fail = false;
+      addLog('Reset de falha P101_FAIL executado pelo perfil Manutenção.');
+      evaluateAlarms();
+      renderAll();
+    }
+
+    function canStartP101() {
+      return state.commPlc && state.modeRemote && state.pv < 90 && state.emgOk && !state.p101Fail;
+    }
+
+    function renderLogs() {
+      document.getElementById('cmd-log').innerHTML = state.logs.join('<br>');
+    }
+
+    function renderAll() {
+      // Header & Banner
+      document.getElementById('hdr-comm').textContent = state.commPlc ? 'COMM_PLC: GOOD' : 'COMM_PLC: BAD (0)';
+      const activeAlarms = state.alarms.filter(a => a.active);
+      const badge = document.getElementById('nav-alarm-badge');
+      badge.textContent = activeAlarms.length;
+      badge.className = 'badge-count' + (activeAlarms.length === 0 ? ' zero' : '');
+
+      const banner = document.getElementById('alarm-banner');
+      const critical = activeAlarms.find(a => a.prio === 'Alta') || activeAlarms[0];
+      if (!critical) {
+        banner.className = 'alarm-banner normal';
+        document.getElementById('banner-icon').textContent = '✅';
+        document.getElementById('banner-text').textContent = 'Sistema em condição normal — Sem alarmes ativos.';
+      } else {
+        banner.className = 'alarm-banner ' + (critical.prio === 'Alta' ? 'alta' : 'media');
+        document.getElementById('banner-icon').textContent = critical.prio === 'Alta' ? '🚨' : '⚠️';
+        document.getElementById('banner-text').textContent = `[${critical.id} | ${critical.prio.toUpperCase()}] ${critical.msg} — ${critical.action}`;
+      }
+
+      // Process Screen
+      const qualPill = document.getElementById('proc-qual-pill');
+      const tankFill = document.getElementById('tank-fill');
+      const pvDisp = document.getElementById('pv-display');
+      const pvStat = document.getElementById('pv-status-text');
+
+      if (!state.commPlc) {
+        qualPill.className = 'pill bad'; qualPill.textContent = 'QUAL: BAD';
+        pvDisp.textContent = '---';
+        pvStat.textContent = 'DADO INVÁLIDO (COMM_PLC = 0)';
+        pvStat.style.color = '#991b1b';
+        tankFill.style.height = '100%';
+        tankFill.className = 'tank-fill bad';
+      } else {
+        qualPill.className = 'pill good'; qualPill.textContent = 'QUAL: GOOD';
+        pvDisp.textContent = state.pv + '%';
+        tankFill.style.height = state.pv + '%';
+        if (state.pv >= 90) {
+          tankFill.className = 'tank-fill crit';
+          pvStat.textContent = 'ALARME CRÍTICO HH (>= 90%)';
+          pvStat.style.color = '#991b1b';
+        } else if (state.pv >= 75) {
+          tankFill.className = 'tank-fill warn';
+          pvStat.textContent = 'ATENÇÃO NÍVEL H (>= 75%)';
+          pvStat.style.color = '#92400e';
+        } else {
+          tankFill.className = 'tank-fill';
+          pvStat.textContent = 'FAIXA NORMAL';
+          pvStat.style.color = '#166534';
+        }
+      }
+
+      document.getElementById('btn-mode-auto').textContent = state.modeAuto ? 'AUTO' : 'MANUAL';
+      document.getElementById('btn-mode-rem').textContent = state.modeRemote ? 'REMOTO' : 'LOCAL';
+
+      // Pumps
+      const p101Pill = document.getElementById('p101-state-pill');
+      const p102Pill = document.getElementById('p102-state-pill');
+      if (!state.commPlc) {
+        p101Pill.className = 'pill unk'; p101Pill.textContent = 'UNKNOWN';
+        p102Pill.className = 'pill unk'; p102Pill.textContent = 'UNKNOWN';
+        document.getElementById('p101-feedback').textContent = 'COMANDOS BLOQUEADOS — COMM_PLC = 0';
+        document.getElementById('p102-feedback').textContent = 'COMANDOS BLOQUEADOS — COMM_PLC = 0';
+      } else {
+        p101Pill.className = 'pill ' + (state.p101Run ? 'run' : 'stop');
+        p101Pill.textContent = state.p101Fail ? 'FAULT / STOP' : (state.p101Run ? 'RUN' : 'STOP');
+        p102Pill.className = 'pill ' + (state.p102Run ? 'run' : 'stop');
+        p102Pill.textContent = state.p102Run ? 'RUN' : 'STOP';
+        document.getElementById('p101-feedback').textContent = `CMD: IDLE | Retorno CLP (P101_RUN): ${state.p101Run ? 1 : 0}`;
+        document.getElementById('p102-feedback').textContent = `CMD: IDLE | Retorno CLP (P102_RUN): ${state.p102Run ? 1 : 0}`;
+      }
+
+      document.getElementById('btn-p101-start').disabled = !canStartP101() || state.p101Run;
+      document.getElementById('btn-p101-stop').disabled = !state.commPlc || !state.p101Run;
+      document.getElementById('btn-p102-start').disabled = !state.commPlc || !state.modeRemote || state.p102Run;
+      document.getElementById('btn-p102-stop').disabled = !state.commPlc || !state.modeRemote || !state.p102Run;
+
+      // Alarms Table
+      const tbody = document.getElementById('alarms-tbody');
+      tbody.innerHTML = state.alarms.map(a => {
+        const stText = a.active ? (a.ack ? 'Ativo Reconhecido' : 'Ativo Não Reconhecido') : 'Normalizado';
+        const prioClass = a.prio === 'Alta' ? 'prio-alta' : 'prio-media';
+        return `<tr>
+          <td><strong>${a.id}</strong></td>
+          <td>${a.ts}</td>
+          <td class="${prioClass}">${a.prio}</td>
+          <td><code>${a.source}</code></td>
+          <td>${a.msg}</td>
+          <td><strong>${stText}</strong></td>
+          <td>${a.action}</td>
+          <td><button class="ack-btn" onclick="ackAlarm('${a.id}')" ${(!a.active || a.ack) ? 'disabled' : ''}>Reconhecer</button></td>
+        </tr>`;
+      }).join('');
+
+      // Maintenance Screen
+      document.getElementById('maint-comm').textContent = state.commPlc ? '1 (GOOD)' : '0 (BAD — Falha de Enlace)';
+      document.getElementById('maint-ts').textContent = state.lastUpdate;
+      const role = document.getElementById('profile-select').value;
+      const isMaint = role === 'MANUTENCAO';
+      document.getElementById('maint-role-msg').textContent = isMaint
+        ? 'Acesso liberado para diagnóstico e reset de falhas.'
+        : 'Comandos de diagnóstico bloqueados para Operador.';
+      document.getElementById('btn-maint-reset').disabled = !isMaint || !state.p101Fail || !state.commPlc;
+
+      const perms = [
+        { name: 'COMM_PLC', exp: 'GOOD (1)', ok: state.commPlc },
+        { name: 'MODO', exp: 'REMOTO', ok: state.modeRemote },
+        { name: 'NIVEL_OK', exp: 'LT_101_PV < 90% (1)', ok: state.commPlc && state.pv < 90 },
+        { name: 'EMG_OK', exp: '1 (Saudável)', ok: state.emgOk },
+        { name: 'P101_FAIL', exp: '0 (Sem Falha)', ok: !state.p101Fail }
+      ];
+      document.getElementById('permissives-tbody').innerHTML = perms.map(p => `
+        <tr>
+          <td><code>${p.name}</code></td>
+          <td>${p.exp}</td>
+          <td><span class="pill ${p.ok ? 'good' : 'bad'}">${p.ok ? 'OK (1)' : 'BLOQUEADO (0)'}</span></td>
+        </tr>
+      `).join('');
+
+      renderLogs();
+    }
+
+    setInterval(() => {
+      document.getElementById('hdr-clock').textContent = new Date().toLocaleTimeString('pt-BR');
+    }, 1000);
+
+    addLog('HMI R-101 inicializada em condição normal (T01).');
+    evaluateAlarms();
+    renderAll();
+  </script>
+</body>
+</html>
