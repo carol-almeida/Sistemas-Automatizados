@@ -1,0 +1,15 @@
+Tag_ID,Categoria,Tipo_Dado,Unidade,Faixa_ou_Estados,Permissao_Acesso,Estado_Padrao,Descricao_Funcional
+LT_101_PV,Medicao,REAL,%,0.0 a 100.0,Leitura (R),66.0,Nivel atual do reservatorio R-101 medido pelo transmissor LT-101
+LT_101_QUAL,Diagnostico,ENUM,-,GOOD | BAD | UNCERTAIN,Leitura (R),GOOD,Indicador de qualidade e confiabilidade da leitura de LT-101
+P101_CMD,Comando,BOOL,-,0 (Parar) | 1 (Partir),Escrita (W),1,Solicitacao remota enviada pela HMI para a bomba de alimentacao P-101
+P101_RUN,Estado,BOOL,-,0 (STOP) | 1 (RUN) | UNKNOWN,Leitura (R),1,Retorno real de campo indicando operacao da bomba P-101
+P101_FAIL,Alarme_Falha,BOOL,-,0 (Normal) | 1 (Falha),Leitura (R),0,Sinalizacao de falha eletrica ou mecanica ativa na bomba P-101
+P102_CMD,Comando,BOOL,-,0 (Parar) | 1 (Drenar),Escrita (W),0,Solicitacao remota enviada pela HMI para a bomba de drenagem P-102
+P102_RUN,Estado,BOOL,-,0 (STOP) | 1 (RUN) | UNKNOWN,Leitura (R),0,Retorno real de campo indicando operacao da bomba P-102
+MODE_AUTO,Modo,BOOL,-,0 (MANUAL) | 1 (AUTO),Leitura/Escrita (R/W),1,Selecao do modo de controle do processo (Automatico ou Manual)
+MODO_REMOTO,Modo,BOOL,-,0 (LOCAL) | 1 (REMOTO),Leitura (R),1,Origem de comando ativa (em LOCAL os botoes da HMI ficam bloqueados)
+EMG_OK,Permissivo,BOOL,-,0 (Emergencia) | 1 (Normal),Leitura (R),1,Permissivo do circuito de parada de emergencia (0 bloqueia P-101)
+NIVEL_OK,Permissivo,BOOL,-,0 (Nivel >= 90%) | 1 (Normal),Leitura (R),1,Permissivo de protecao contra transbordamento do reservatorio R-101
+ALM_H,Alarme,BOOL,-,0 (Normal) | 1 (Ativo >= 75%),Leitura (R),0,Alarme A01 de nivel alto no R-101 com prioridade Media
+ALM_HH,Alarme,BOOL,-,0 (Normal) | 1 (Ativo >= 90%),Leitura (R),0,Alarme A02 critico de nivel muito alto no R-101 com prioridade Alta
+COMM_PLC,Diagnostico,BOOL,-,0 (BAD / Sem enlace) | 1 (GOOD),Leitura (R),1,Estado da comunicacao entre a interface HMI e o CLP
