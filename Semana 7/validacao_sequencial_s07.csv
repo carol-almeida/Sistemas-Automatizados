@@ -1,0 +1,10 @@
+ID_Cenario,Modulo,Condicao_Inicial,Estimulo_Evento,START,STOP_OK,EMG_OK,SENSOR_PECA_Borda,RESET_LOTE,ET_Final_s,TON_Q,MOTOR_DELAY_Esperado,MOTOR_DELAY_Obtido,CV_Esperado,CV_Obtido,LOTE_OK_Esperado,LOTE_OK_Obtido,Status,Diagnostico
+CT01,Temporizacao_TON,TON parado (START=0; ET=0.0 s),Acionar START=1 por 2.0 s (< PT),1,1,1,0,0,2.0,0,0,0,0,0,0,0,PASSA,Tempo decorrido inferior a 3.0 s; MOTOR_DELAY permanece desligado
+CT02,Temporizacao_TON,TON parado; permissivos saudaveis,Manter START=1 ate atingir 3.0 s (>= PT),1,1,1,0,0,3.0,1,1,1,0,0,0,0,PASSA,Tempo atingiu PT (3.0 s); TON_START.Q vai a 1 e energiza MOTOR_DELAY
+CT03,Seguranca_Parada,TON em contagem (ET=1.5 s),Acionar parada normal (STOP_OK=0),1,0,1,0,0,0.0,0,0,0,0,0,0,0,PASSA,"STOP_OK=0 interrompe habilitacao do TON, zerando ET e mantendo MOTOR_DELAY=0"
+CT04,Seguranca_Emergencia,MOTOR_DELAY=1 (Q=1; ET=3.0 s),Acionar emergencia (EMG_OK=0),1,1,0,0,0,0.0,0,0,0,0,0,0,0,PASSA,Emergencia zera imediatamente TON_START e desenergiza MOTOR_DELAY
+CT05,Seguranca_Emergencia,Apos emergencia; START=0,Restaurar EMG_OK=1 sem comando START,0,1,1,0,0,0.0,0,0,0,0,0,0,0,PASSA,Sem religamento automatico; MOTOR_DELAY segue em 0 aguardando novo START
+CT06,Contagem_CTU,CV=0; permissivos=1,Borda 0->1 em SENSOR_PECA mantida ativa,0,1,1,1,0,0.0,0,0,0,1,1,0,0,PASSA,Deteccao de borda garante incremento unico (CV=1) mesmo com sinal mantido
+CT07,Contagem_CTU,CV=5; permissivos=1,6a borda de subida em SENSOR_PECA,0,1,1,1,0,0.0,0,0,0,6,6,1,1,PASSA,Contador atinge PV=6 e ativa sinalizacao LOTE_OK=1
+CT08,Reset_Controlado,CV=6; LOTE_OK=1; MOTOR_DELAY=0,Acionar RESET_LOTE=1 com maquina parada,0,1,1,0,1,0.0,0,0,0,0,0,0,0,PASSA,Reset autorizado com maquina parada e permissivos ativos; zera CV e LOTE_OK
+CT09,Reset_Controlado,CV=6; LOTE_OK=1; MOTOR_DELAY=1,Acionar RESET_LOTE=1 com motor operando,1,1,1,0,1,3.0,1,1,1,6,6,1,1,PASSA,Reset bloqueado por seguranca (MOTOR_DELAY=1); CV mantido em 6
