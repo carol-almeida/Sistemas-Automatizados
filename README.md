@@ -1,9 +1,5 @@
 # 🤖 UC Sistemas Automatizados — Portfólio de Engenharia e Entregas
 
-![Status](https://img.shields.io/badge/Status-Conclu%C3%ADdo-2ea043?style=for-the-badge)
-![Normas](https://img.shields.io/badge/Normas-IEC%2061131--3%20%7C%20IEC%2060848%20%7C%20ISA--101-0f4c81?style=for-the-badge)
-![Ferramentas](https://img.shields.io/badge/Simula%C3%A7%C3%A3o-CircuitVerse%20%7C%20PLC%20Simulator%20%7C%20Draw.io-334155?style=for-the-badge)
-
 Repositório dedicado ao versionamento, documentação técnica, modelagem e validação de projetos desenvolvidos ao longo da Unidade Curricular de **Sistemas Automatizados**. O acervo percorre toda a jornada da automação industrial moderna: da lógica combinacional e modelagem sequencial (GRAFCET) até a programação de CLPs em Ladder, desenvolvimento de interfaces supervisórias (HMI), arquitetura de redes industriais (PROFINET/Modbus/MQTT) e dossiê completo de integração, *startup* e manutenção.
 
 ---
